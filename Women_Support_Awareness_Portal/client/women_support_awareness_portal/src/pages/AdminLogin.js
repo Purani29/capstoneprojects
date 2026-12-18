@@ -8,24 +8,31 @@ function AdminLogin() {
 
     const navigate = useNavigate();
 
-    const [username, setUsername] = useState("");
+    const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     const handleLogin = async (e) => {
 
         e.preventDefault();
 
-        const data = {
-            username,
-            password
-        };
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+            alert("Enter a valid email address.");
+            return;
+        }
+        if (password.length < 12) {
+            alert("Password must be at least 12 characters.");
+            return;
+        }
+
+        sessionStorage.removeItem("adminToken");
+        sessionStorage.removeItem("adminName");
 
         try {
 
-            const result = await adminLogin(data);
+            const result = await adminLogin({ email, password });
 
-            localStorage.setItem("isAdmin", "true");
-            localStorage.setItem("username", result.data.username);
+            sessionStorage.setItem("adminToken", result.data.token);
+            sessionStorage.setItem("adminName", result.data.admin.name);
 
             alert("Login successful!");
 
@@ -47,10 +54,10 @@ function AdminLogin() {
             <form onSubmit={handleLogin}>
 
                 <input
-                    type="text"
-                    placeholder="Enter Username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
+                    type="email"
+                    placeholder="Enter Email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                     required
                 />
 
@@ -59,6 +66,7 @@ function AdminLogin() {
                     placeholder="Enter Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    minLength="12"
                     required
                 />
 

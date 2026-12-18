@@ -1,6 +1,6 @@
 
 import React from "react";
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Link, Navigate } from "react-router-dom";
 
 import Home from "./pages/Home";
 import ResourceList from "./pages/ResourceList";
@@ -12,11 +12,25 @@ import EditResource from "./pages/EditResource";
 
 import "./App.css";
 
-// Protected Route
-function ProtectedRoute({ children }) {
-    const isAdmin = localStorage.getItem("isAdmin");
+function hasValidAdminToken() {
+    const token = sessionStorage.getItem("adminToken");
+    if (!token) return false;
 
-    return isAdmin === "true" ? children : <AdminLogin />;
+    try {
+        const encodedPayload = token.split(".")[1]
+            .replace(/-/g, "+")
+            .replace(/_/g, "/");
+        const payload = JSON.parse(window.atob(encodedPayload));
+        return payload.role === "admin" &&
+            typeof payload.exp === "number" &&
+            payload.exp * 1000 > Date.now();
+    } catch {
+        return false;
+    }
+}
+
+function ProtectedRoute({ children }) {
+    return hasValidAdminToken() ? children : <Navigate to="/admin" replace />;
 }
 
 function App() {

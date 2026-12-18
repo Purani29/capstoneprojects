@@ -18,12 +18,28 @@ function AddResource() {
 
         e.preventDefault();
 
+        if (!title.trim() || description.trim().length < 20) {
+            alert("Enter a title and a description of at least 20 characters.");
+            return;
+        }
+        if (
+            ["Helplines", "Support Organizations"].includes(category) &&
+            !contactNumber.trim()
+        ) {
+            alert("Contact number is required for this category.");
+            return;
+        }
+        if (websiteLink && !/^https?:\/\/\S+$/i.test(websiteLink)) {
+            alert("Enter a valid HTTP or HTTPS website URL.");
+            return;
+        }
+
         const resource = {
-            title,
+            title: title.trim(),
             category,
-            description,
-            contactNumber,
-            websiteLink
+            description: description.trim(),
+            contactNumber: contactNumber.trim(),
+            websiteLink: websiteLink.trim()
         };
 
         try {
@@ -54,6 +70,7 @@ function AddResource() {
                     placeholder="Enter Resource Title"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
+                    maxLength="200"
                     required
                 />
 
@@ -73,6 +90,8 @@ function AddResource() {
                     placeholder="Enter Description (minimum 20 characters)"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
+                    minLength="20"
+                    maxLength="10000"
                     required
                 />
 
@@ -81,13 +100,15 @@ function AddResource() {
                     placeholder="Enter Contact Number"
                     value={contactNumber}
                     onChange={(e) => setContactNumber(e.target.value)}
+                    required={["Helplines", "Support Organizations"].includes(category)}
                 />
 
                 <input
-                    type="text"
+                    type="url"
                     placeholder="Enter Website Link"
                     value={websiteLink}
                     onChange={(e) => setWebsiteLink(e.target.value)}
+                    pattern="https?://.+"
                 />
 
                 <button type="submit">Add Resource</button>

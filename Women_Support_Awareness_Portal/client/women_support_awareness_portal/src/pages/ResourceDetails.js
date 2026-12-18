@@ -11,16 +11,13 @@ function ResourceDetails() {
     const [resource, setResource] = useState(null);
 
     useEffect(() => {
+        const loadResource = async () => {
+            const result = await getResourceById(id);
+            setResource(result.data);
+        };
+
         loadResource();
     }, [id]);
-
-    const loadResource = async () => {
-
-        const result = await getResourceById(id);
-
-        setResource(result.data);
-
-    };
 
     if (!resource) {
         return <p className="container">Loading resource...</p>;

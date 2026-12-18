@@ -20,9 +20,13 @@ function AdminDashboard() {
 
     const loadResources = async () => {
 
-        const result = await getResources();
+        try {
+            const result = await getResources();
 
-        setResources(result.data);
+            setResources(result.data);
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to load resources");
+        }
 
     };
 
@@ -33,12 +37,13 @@ function AdminDashboard() {
         );
 
         if (confirmDelete) {
-
-            await deleteResource(id);
-
-            alert("Resource deleted successfully!");
-
-            loadResources();
+            try {
+                await deleteResource(id);
+                alert("Resource deleted successfully!");
+                await loadResources();
+            } catch (error) {
+                alert(error.response?.data?.message || "Unable to delete resource");
+            }
 
         }
 
@@ -46,14 +51,16 @@ function AdminDashboard() {
 
     const handleLogout = async () => {
 
-        await adminLogout();
-
-        localStorage.removeItem("isAdmin");
-        localStorage.removeItem("username");
-
-        alert("Logout successful!");
-
-        navigate("/admin");
+        try {
+            await adminLogout();
+            alert("Logout successful!");
+        } catch (error) {
+            alert(error.response?.data?.message || "Unable to complete logout");
+        } finally {
+            sessionStorage.removeItem("adminToken");
+            sessionStorage.removeItem("adminName");
+            navigate("/admin");
+        }
 
     };
 

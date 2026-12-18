@@ -20,31 +20,45 @@ function EditResource() {
     const [websiteLink, setWebsiteLink] = useState("");
 
     useEffect(() => {
+        const loadResource = async () => {
+            const result = await getResourceById(id);
+
+            setTitle(result.data.title);
+            setCategory(result.data.category);
+            setDescription(result.data.description);
+            setContactNumber(result.data.contactNumber);
+            setWebsiteLink(result.data.websiteLink);
+        };
+
         loadResource();
     }, [id]);
-
-    const loadResource = async () => {
-
-        const result = await getResourceById(id);
-
-        setTitle(result.data.title);
-        setCategory(result.data.category);
-        setDescription(result.data.description);
-        setContactNumber(result.data.contactNumber);
-        setWebsiteLink(result.data.websiteLink);
-
-    };
 
     const handleUpdate = async (e) => {
 
         e.preventDefault();
 
+        if (!title.trim() || description.trim().length < 20) {
+            alert("Enter a title and a description of at least 20 characters.");
+            return;
+        }
+        if (
+            ["Helplines", "Support Organizations"].includes(category) &&
+            !contactNumber.trim()
+        ) {
+            alert("Contact number is required for this category.");
+            return;
+        }
+        if (websiteLink && !/^https?:\/\/\S+$/i.test(websiteLink)) {
+            alert("Enter a valid HTTP or HTTPS website URL.");
+            return;
+        }
+
         const resource = {
-            title,
+            title: title.trim(),
             category,
-            description,
-            contactNumber,
-            websiteLink
+            description: description.trim(),
+            contactNumber: contactNumber.trim(),
+            websiteLink: websiteLink.trim()
         };
 
         try {
@@ -74,6 +88,7 @@ function EditResource() {
                     type="text"
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
+                    maxLength="200"
                     required
                 />
 
@@ -91,6 +106,8 @@ function EditResource() {
                 <textarea
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
+                    minLength="20"
+                    maxLength="10000"
                     required
                 />
 
@@ -99,13 +116,15 @@ function EditResource() {
                     placeholder="Contact Number"
                     value={contactNumber}
                     onChange={(e) => setContactNumber(e.target.value)}
+                    required={["Helplines", "Support Organizations"].includes(category)}
                 />
 
                 <input
-                    type="text"
+                    type="url"
                     placeholder="Website Link"
                     value={websiteLink}
                     onChange={(e) => setWebsiteLink(e.target.value)}
+                    pattern="https?://.+"
                 />
 
                 <button type="submit">Update Resource</button>
